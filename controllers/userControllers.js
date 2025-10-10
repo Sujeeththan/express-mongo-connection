@@ -16,7 +16,7 @@ export const getUserById = async (req,res) => {
     if(!user) 
     res.status(200).json(user)
   } catch (error) {
-    
+    res.status(500).json({error:error.Message})
   }
 };
 
@@ -31,12 +31,28 @@ export const createUser = async (req,res) => {
 };
 
 export const updateUser = async (req,res) => {
-    const users = await User.findByIdAndUpdate(req.params.id)
-    res.json(users)
+    try {
+     const id = req.params.id;
+        const user = await User.findOne({_id:id});
+        if(!user) {
+            return res.status(404).json({Message: "User Not Found"});
+        }
+        const userUpdate = await User.findByIdAndUpdate(id, req.body)
+        res.status(201).json({Message:"User Update Successfully", User:userUpdate})
+   } catch (error) {
+     res.status(500).json({error:error})
+   }
 };
 
 export const deleteUser = async (req,res) => {
-    const users = await User.findByIdAndDelete(req.params.id)
-    res.json(users)
+    try {
+          const user = await User.findByIdAndDelete(req.params.id)
+          if(!user) {
+            return res.status(404).json({Message:"User Not Found"})
+          }
+        res.json({Message:"User Delete Successfully"})
+      } catch (error) {
+        res.json({error:error})
+      }
 };
 
